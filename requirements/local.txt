@@ -1,6 +1,6 @@
 -r local-base.txt
 
-redis==8.1.0  # https://github.com/antirez/redis
+redis==8.2.0  # https://github.com/antirez/redis
 celery==5.7.0  # pyup: < 5.0  # https://github.com/celery/celery
 kombu==5.7.0
 flower==2.2.0  # https://github.com/mher/flower
