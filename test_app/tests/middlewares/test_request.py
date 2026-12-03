@@ -351,6 +351,45 @@ class TestRequestMiddleware(TestCase):
         self.assertEqual(user.pk, self.user_in_view)
 
     @override_settings(
+        SECRET_KEY="00000000000000000000000000000000",
+    )
+    def test_process_request_user_set_by_an_earlier_middleware_reaches_the_view(
+        self,
+    ) -> None:
+        """A user that is not lazy reaches the view as it is."""
+
+        class User:
+            # A simple user class with a fixed set of attributes
+            # Helps catch the middleware setting a new attribute on the user unexpectedly
+            __slots__ = ("pk",)
+
+            def __init__(self, pk: int) -> None:
+                self.pk = pk
+
+        user = User(pk=7)
+
+        def get_response(request: HttpRequest) -> HttpResponse:
+            self.user_in_view = request.user.pk
+            return HttpResponse()
+
+        def set_user(request: HttpRequest) -> HttpResponse:
+            request.user = cast(Any, user)
+            return cast(HttpResponse, request_middleware(request))
+
+        request = self.factory.get("/foo")
+
+        # simulate SessionMiddleware, AuthenticationMiddleware, a middleware that sets the user, and
+        # RequestMiddleware called in that order
+        request_middleware = RequestMiddleware(get_response)
+        authentication_middleware = AuthenticationMiddleware(cast(Any, set_user))
+        session_middleware = SessionMiddleware(
+            cast(Any, lambda r: authentication_middleware(r))
+        )
+        session_middleware(request)
+
+        self.assertEqual(7, self.user_in_view)
+
+    @override_settings(
         DJANGO_STRUCTLOG_USER_ID_FIELD=None,
     )
     def test_process_request_no_user_id_field(self) -> None:
