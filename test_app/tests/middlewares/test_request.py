@@ -332,7 +332,7 @@ class TestRequestMiddleware(TestCase):
         def get_response(request: HttpRequest) -> HttpResponse:
             request.session = signed_in
             del request._cached_user  # type: ignore[attr-defined]
-            cast(SimpleLazyObject, request.user)._wrapped = empty
+            cast("SimpleLazyObject[Any]", request.user)._wrapped = empty
             self.user_in_view = request.user.pk
             return HttpResponse()
 
