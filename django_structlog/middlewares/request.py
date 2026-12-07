@@ -21,7 +21,7 @@ from asgiref import sync
 from django.core.exceptions import PermissionDenied
 from django.core.signals import got_request_exception
 from django.http import Http404, StreamingHttpResponse
-from django.utils.functional import SimpleLazyObject
+from django.utils.functional import SimpleLazyObject, empty
 
 from .. import signals
 from ..app_settings import app_settings
@@ -254,6 +254,10 @@ class RequestMiddleware:
 
             def get_user() -> Any:
                 request.session.accessed = True
+                # Read the user again rather than returning the one resolved above, so that clearing
+                # Django's per-request user cache (``request._cached_user``) still takes effect.
+                if isinstance(user, SimpleLazyObject):
+                    user._wrapped = empty
                 return user
 
             request.user = cast("AbstractBaseUser", SimpleLazyObject(get_user))
