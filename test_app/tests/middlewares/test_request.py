@@ -8,8 +8,10 @@ from unittest import mock
 from unittest.mock import AsyncMock, Mock, patch
 
 import structlog
+from django.contrib.auth import BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_KEY
 from django.contrib.auth.middleware import AuthenticationMiddleware
 from django.contrib.auth.models import AnonymousUser, User
+from django.contrib.sessions.backends.db import SessionStore
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.contrib.sites.models import Site
 from django.contrib.sites.shortcuts import get_current_site
@@ -26,6 +28,7 @@ from django.http import (
     StreamingHttpResponse,
 )
 from django.test import RequestFactory, TestCase, override_settings
+from django.utils.functional import SimpleLazyObject, empty
 
 from django_structlog.middlewares.request import (
     RequestMiddleware,
@@ -306,6 +309,85 @@ class TestRequestMiddleware(TestCase):
 
         self.assertIn("user_id", record.msg)
         self.assertIsNone(record.msg["user_id"])
+
+    @override_settings(
+        SECRET_KEY="00000000000000000000000000000000",
+    )
+    def test_process_request_user_is_read_again_after_its_cache_is_cleared(
+        self,
+    ) -> None:
+        """A view that swaps in another session and clears the cached user then sees that session's user.
+
+        django-allauth's headless session tokens (``X-Session-Token``) work this way: the view loads the
+        token's session into ``request.session``, deletes ``request._cached_user`` and resets
+        ``request.user._wrapped``, so that ``request.user`` is read again from the new session.
+        """
+        user = User.objects.create(username="token-user")
+        signed_in = SessionStore()
+        signed_in[SESSION_KEY] = str(user.pk)
+        signed_in[BACKEND_SESSION_KEY] = "django.contrib.auth.backends.ModelBackend"
+        signed_in[HASH_SESSION_KEY] = user.get_session_auth_hash()
+        signed_in.save()
+
+        def get_response(request: HttpRequest) -> HttpResponse:
+            request.session = signed_in
+            del request._cached_user  # type: ignore[attr-defined]
+            cast("SimpleLazyObject[Any]", request.user)._wrapped = empty
+            self.user_in_view = request.user.pk
+            return HttpResponse()
+
+        request = self.factory.get("/foo")
+
+        # simulate SessionMiddleware, AuthenticationMiddleware, and RequestMiddleware called in that order
+        request_middleware = RequestMiddleware(get_response)
+        authentication_middleware = AuthenticationMiddleware(
+            cast(Any, lambda r: request_middleware(r))
+        )
+        session_middleware = SessionMiddleware(
+            cast(Any, lambda r: authentication_middleware(r))
+        )
+        session_middleware(request)
+
+        self.assertEqual(user.pk, self.user_in_view)
+
+    @override_settings(
+        SECRET_KEY="00000000000000000000000000000000",
+    )
+    def test_process_request_user_set_by_an_earlier_middleware_reaches_the_view(
+        self,
+    ) -> None:
+        """A user that is not lazy reaches the view as it is."""
+
+        class User:
+            # A simple user class with a fixed set of attributes
+            # Helps catch the middleware setting a new attribute on the user unexpectedly
+            __slots__ = ("pk",)
+
+            def __init__(self, pk: int) -> None:
+                self.pk = pk
+
+        user = User(pk=7)
+
+        def get_response(request: HttpRequest) -> HttpResponse:
+            self.user_in_view = request.user.pk
+            return HttpResponse()
+
+        def set_user(request: HttpRequest) -> HttpResponse:
+            request.user = cast(Any, user)
+            return cast(HttpResponse, request_middleware(request))
+
+        request = self.factory.get("/foo")
+
+        # simulate SessionMiddleware, AuthenticationMiddleware, a middleware that sets the user, and
+        # RequestMiddleware called in that order
+        request_middleware = RequestMiddleware(get_response)
+        authentication_middleware = AuthenticationMiddleware(cast(Any, set_user))
+        session_middleware = SessionMiddleware(
+            cast(Any, lambda r: authentication_middleware(r))
+        )
+        session_middleware(request)
+
+        self.assertEqual(7, self.user_in_view)
 
     @override_settings(
         DJANGO_STRUCTLOG_USER_ID_FIELD=None,
