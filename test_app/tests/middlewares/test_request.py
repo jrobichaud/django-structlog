@@ -346,9 +346,24 @@ class TestRequestMiddleware(TestCase):
         session_middleware = SessionMiddleware(
             cast(Any, lambda r: authentication_middleware(r))
         )
-        session_middleware(request)
+        with self.assertLogs(
+            "django_structlog.middlewares.request", logging.INFO
+        ) as log_results:
+            session_middleware(request)
 
         self.assertEqual(user.pk, self.user_in_view)
+
+        self.assertEqual(2, len(log_results.records))
+        record: Any
+        record = log_results.records[0]
+        self.assertEqual("request_started", record.msg["event"])
+        self.assertIn("user_id", record.msg)
+        self.assertIsNone(record.msg["user_id"])
+
+        record = log_results.records[1]
+        self.assertEqual("request_finished", record.msg["event"])
+        self.assertIn("user_id", record.msg)
+        self.assertEqual(user.pk, record.msg["user_id"])
 
     @override_settings(
         SECRET_KEY="00000000000000000000000000000000",

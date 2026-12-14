@@ -8,6 +8,7 @@ See: :ref:`upgrade_12.0`
 
 *Fixes:*
     - The documented ``DJANGO_STRUCTLOG_CELERY_TASK_NOTICE_LOG_LEVEL`` had no effect on ``task_retrying`` and ``task_revoked``: the undocumented ``DJANGO_STRUCTLOG_CELERY_TASK_RETRY_LOG_LEVEL`` was read instead. See `#1058 <https://github.com/jrobichaud/django-structlog/pull/1058>`_. Special thanks to `@youdie006 <https://github.com/youdie006>`_.
+    - ``RequestMiddleware`` prevented ``request.user`` from being read again after the view cleared Django's cached user, which made ``django-allauth`` headless ``X-Session-Token`` requests return a 401. ``user_id`` is now in ``request_finished`` and ``request_failed`` for these requests, like with ``Django REST framework``. See `#1108 <https://github.com/jrobichaud/django-structlog/pull/1108>`_ and `#1107 <https://github.com/jrobichaud/django-structlog/issues/1107>`_. Special thanks to `@mschoettle <https://github.com/mschoettle>`_.
 
 *Changes:*
     - ``DJANGO_STRUCTLOG_CELERY_TASK_NOTICE_LOG_LEVEL`` is removed. ``DJANGO_STRUCTLOG_CELERY_TASK_RETRY_LOG_LEVEL`` now only sets the level of ``task_retrying``, and the new ``DJANGO_STRUCTLOG_CELERY_TASK_REVOKED_LOG_LEVEL`` sets the level of ``task_revoked``. Both default to ``logging.WARNING``.
