@@ -1,5 +1,5 @@
 pytz==2026.6  # https://github.com/stub42/pytz
-python-slugify==9.2.0  # https://github.com/un33k/python-slugify
+python-slugify==9.2.1  # https://github.com/un33k/python-slugify
 
 # Django
 # ------------------------------------------------------------------------------
@@ -27,7 +27,7 @@ django-ipware==9.0.1
 
 Werkzeug==3.1.9  # https://github.com/pallets/werkzeug
 ipdb==0.13.13  # https://github.com/gotcha/ipdb
-psycopg[binary]==3.3.9 # https://github.com/psycopg/psycopg
+psycopg[binary]==3.3.10 # https://github.com/psycopg/psycopg
 
 # Testing
 # ------------------------------------------------------------------------------
@@ -36,7 +36,7 @@ pytest-sugar==1.1.1  # https://github.com/Frozenball/pytest-sugar
 pytest-cov==7.1.0
 pytest-asyncio==1.5.0 # https://github.com/pytest-dev/pytest-asyncio
 pytest-mock==3.17.0 # https://github.com/pytest-dev/pytest-mock
-pytest-env==1.8.8 # https://github.com/pytest-dev/pytest-env
+pytest-env==1.10.0 # https://github.com/pytest-dev/pytest-env
 
 # Code quality
 # ------------------------------------------------------------------------------
