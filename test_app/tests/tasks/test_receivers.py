@@ -395,18 +395,17 @@ class TestConnectDjangoTaskSignals(TestCase):
             task_started,
         )
 
-        from django_structlog.tasks.receivers import DjangoTaskReceiver
+        from django_structlog.tasks.receivers import connect_signals, django_task_receiver
 
-        receiver = DjangoTaskReceiver()
         with patch(
             "django.dispatch.dispatcher.Signal.connect", autospec=True
         ) as mock_connect:
-            receiver.connect_signals()
+            connect_signals()
 
         mock_connect.assert_has_calls(
             [
-                call(task_started, receiver.receiver_task_started),
-                call(task_finished, receiver.receiver_task_finished),
-                call(task_enqueued, receiver.receiver_task_enqueued),
+                call(task_started, django_task_receiver.receiver_task_started),
+                call(task_finished, django_task_receiver.receiver_task_finished),
+                call(task_enqueued, django_task_receiver.receiver_task_enqueued),
             ]
         )

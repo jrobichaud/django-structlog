@@ -45,6 +45,10 @@ class DjangoCommandReceiver:
             _command_id, tokens = self.stack.pop()
             structlog.contextvars.reset_contextvars(**tokens)
 
-    def connect_signals(self) -> None:
-        pre_command.connect(self.pre_receiver)
-        post_command.connect(self.post_receiver)
+
+django_command_receiver = DjangoCommandReceiver()
+
+
+def connect_signals() -> None:
+    pre_command.connect(django_command_receiver.pre_receiver)
+    post_command.connect(django_command_receiver.post_receiver)

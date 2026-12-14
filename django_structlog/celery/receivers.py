@@ -205,17 +205,22 @@ class CeleryReceiver(BaseTaskReceiver):
             "task_rejected", task_id=message.properties.get("correlation_id")
         )
 
-    def connect_signals(self) -> None:
-        before_task_publish.connect(self.receiver_before_task_publish)
-        after_task_publish.connect(self.receiver_after_task_publish)
 
-    def connect_worker_signals(self) -> None:
-        before_task_publish.connect(self.receiver_before_task_publish)
-        after_task_publish.connect(self.receiver_after_task_publish)
-        task_prerun.connect(self.receiver_task_prerun)
-        task_retry.connect(self.receiver_task_retry)
-        task_success.connect(self.receiver_task_success)
-        task_failure.connect(self.receiver_task_failure)
-        task_revoked.connect(self.receiver_task_revoked)
-        task_unknown.connect(self.receiver_task_unknown)
-        task_rejected.connect(self.receiver_task_rejected)
+celery_receiver = CeleryReceiver()
+
+
+def connect_signals() -> None:
+    before_task_publish.connect(celery_receiver.receiver_before_task_publish)
+    after_task_publish.connect(celery_receiver.receiver_after_task_publish)
+
+
+def connect_worker_signals() -> None:
+    before_task_publish.connect(celery_receiver.receiver_before_task_publish)
+    after_task_publish.connect(celery_receiver.receiver_after_task_publish)
+    task_prerun.connect(celery_receiver.receiver_task_prerun)
+    task_retry.connect(celery_receiver.receiver_task_retry)
+    task_success.connect(celery_receiver.receiver_task_success)
+    task_failure.connect(celery_receiver.receiver_task_failure)
+    task_revoked.connect(celery_receiver.receiver_task_revoked)
+    task_unknown.connect(celery_receiver.receiver_task_unknown)
+    task_rejected.connect(celery_receiver.receiver_task_rejected)

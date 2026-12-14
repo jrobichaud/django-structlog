@@ -8,19 +8,16 @@ class DjangoStructLogConfig(AppConfig):
 
     def ready(self) -> None:
         if app_settings.CELERY_ENABLED:
-            from .celery.receivers import CeleryReceiver
+            from .celery.receivers import connect_signals
 
-            self._celery_receiver = CeleryReceiver()
-            self._celery_receiver.connect_signals()
+            connect_signals()
 
         if app_settings.COMMAND_LOGGING_ENABLED:
-            from .commands import DjangoCommandReceiver
+            from .commands import connect_signals
 
-            self._django_command_receiver = DjangoCommandReceiver()
-            self._django_command_receiver.connect_signals()
+            connect_signals()
 
         if app_settings.DJANGO_TASKS_ENABLED:
-            from .tasks.receivers import DjangoTaskReceiver
+            from .tasks.receivers import connect_signals
 
-            self._django_task_receiver = DjangoTaskReceiver()
-            self._django_task_receiver.connect_signals()
+            connect_signals()

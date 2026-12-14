@@ -2,7 +2,7 @@ from typing import Any
 
 from celery import bootsteps
 
-from .receivers import CeleryReceiver
+from .receivers import connect_worker_signals
 
 
 class DjangoStructLogInitStep(bootsteps.Step):
@@ -18,5 +18,4 @@ class DjangoStructLogInitStep(bootsteps.Step):
 
     def __init__(self, parent: Any, **kwargs: Any) -> None:
         super().__init__(parent, **kwargs)
-        self.receiver = CeleryReceiver()
-        self.receiver.connect_worker_signals()
+        connect_worker_signals()

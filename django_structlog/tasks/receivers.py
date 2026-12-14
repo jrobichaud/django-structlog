@@ -93,13 +93,17 @@ class DjangoTaskReceiver(BaseTaskReceiver):
                 log_vars["traceback"] = last_error.traceback
             logger.error("task_failed", **log_vars)
 
-    def connect_signals(self) -> None:
-        from django.tasks.signals import (
-            task_enqueued,
-            task_finished,
-            task_started,
-        )
 
-        task_started.connect(self.receiver_task_started)
-        task_finished.connect(self.receiver_task_finished)
-        task_enqueued.connect(self.receiver_task_enqueued)
+django_task_receiver = DjangoTaskReceiver()
+
+
+def connect_signals() -> None:
+    from django.tasks.signals import (
+        task_enqueued,
+        task_finished,
+        task_started,
+    )
+
+    task_started.connect(django_task_receiver.receiver_task_started)
+    task_finished.connect(django_task_receiver.receiver_task_finished)
+    task_enqueued.connect(django_task_receiver.receiver_task_enqueued)

@@ -31,8 +31,7 @@ class TestReceivers(TestCase):
         def test_task(value: Any) -> None:  # pragma: no cover
             pass
 
-        receiver = receivers.CeleryReceiver()
-        receiver.connect_signals()
+        receivers.connect_signals()
         structlog.contextvars.bind_contextvars(request_id=expected_uuid)
         with self.assertLogs(
             logging.getLogger("django_structlog.celery.receivers"), logging.INFO
@@ -593,13 +592,17 @@ class TestConnectCeleryTaskSignals(TestCase):
             task_unknown,
         )
 
-        from django_structlog.celery.receivers import CeleryReceiver
+        from django_structlog.celery.receivers import (
+            celery_receiver as receiver,
+        )
+        from django_structlog.celery.receivers import (
+            connect_worker_signals,
+        )
 
-        receiver = CeleryReceiver()
         with patch(
             "celery.utils.dispatch.signal.Signal.connect", autospec=True
         ) as mock_connect:
-            receiver.connect_worker_signals()
+            connect_worker_signals()
 
         mock_connect.assert_has_calls(
             [
@@ -620,13 +623,17 @@ class TestConnectCelerySignals(TestCase):
     def test_call(self) -> None:
         from celery.signals import after_task_publish, before_task_publish
 
-        from django_structlog.celery.receivers import CeleryReceiver
+        from django_structlog.celery.receivers import (
+            celery_receiver as receiver,
+        )
+        from django_structlog.celery.receivers import (
+            connect_signals,
+        )
 
-        receiver = CeleryReceiver()
         with patch(
             "celery.utils.dispatch.signal.Signal.connect", autospec=True
         ) as mock_connect:
-            receiver.connect_signals()
+            connect_signals()
 
         mock_connect.assert_has_calls(
             [
