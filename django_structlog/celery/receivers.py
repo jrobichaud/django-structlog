@@ -210,8 +210,6 @@ class CeleryReceiver(BaseTaskReceiver):
         after_task_publish.connect(self.receiver_after_task_publish)
 
     def connect_worker_signals(self) -> None:
-        before_task_publish.connect(self.receiver_before_task_publish)
-        after_task_publish.connect(self.receiver_after_task_publish)
         task_prerun.connect(self.receiver_task_prerun)
         task_retry.connect(self.receiver_task_retry)
         task_success.connect(self.receiver_task_success)
