@@ -582,8 +582,6 @@ class TestReceivers(TestCase):
 class TestConnectCeleryTaskSignals(TestCase):
     def test_call(self) -> None:
         from celery.signals import (
-            after_task_publish,
-            before_task_publish,
             task_failure,
             task_prerun,
             task_rejected,
@@ -603,8 +601,6 @@ class TestConnectCeleryTaskSignals(TestCase):
 
         mock_connect.assert_has_calls(
             [
-                call(before_task_publish, receiver.receiver_before_task_publish),
-                call(after_task_publish, receiver.receiver_after_task_publish),
                 call(task_prerun, receiver.receiver_task_prerun),
                 call(task_retry, receiver.receiver_task_retry),
                 call(task_success, receiver.receiver_task_success),

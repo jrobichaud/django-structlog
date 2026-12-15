@@ -2,6 +2,6 @@
 
 name = "django_structlog"
 
-VERSION = (11, 0, 0)
+VERSION = (12, 0, 0)
 
 __version__ = ".".join(str(v) for v in VERSION)
