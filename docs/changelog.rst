@@ -1,11 +1,11 @@
 Changelog
 =========
 
-12.0.1 (December 14, 2026)
---------------------------
+12.0.1 (December 14, 2026) (yanked)
+-----------------------------------
 
 *Fixes:*
-    - Fix the rendering of the readme on pypi
+    - Failed attempt to fix the rendering of the readme on pypi but that was finally relating to `warehouse disabling rst <https://github.com/pypi/warehouse/issues/21102>`_.
 
 
 12.0.0 (December 14, 2026)
