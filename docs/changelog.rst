@@ -1,6 +1,13 @@
 Changelog
 =========
 
+12.0.1 (December 14, 2026)
+--------------------------
+
+*Fixes:*
+    - Fix the rendering of the readme on pypi
+
+
 12.0.0 (December 14, 2026)
 --------------------------
 
