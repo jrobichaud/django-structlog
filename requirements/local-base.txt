@@ -9,7 +9,7 @@ django-allauth==65.23.1  # https://github.com/pennersr/django-allauth
 django-crispy-forms==2.7  # https://github.com/django-crispy-forms/django-crispy-forms
 crispy-bootstrap5==2026.9 # https://github.com/django-crispy-forms/crispy-bootstrap5
 django-redis==7.0.0  # https://github.com/niwinz/django-redis
-asgiref==3.13.0 # https://github.com/django/asgiref
+asgiref==3.14.0 # https://github.com/django/asgiref
 
 ## Django.tasks backend
 django-tasks-db==0.13.0  # https://github.com/RealOrangeOne/django-tasks-db
