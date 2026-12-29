@@ -20,10 +20,10 @@ repos:
         args: [--no-incremental]
         additional_dependencies: [
             celery-types==0.26.0,
-            "django-stubs[compatible-mypy]==6.1.2",
+            "django-stubs[compatible-mypy]==6.1.4",
             structlog==26.1.0,
             django-extensions==4.1,
-            django-ipware==8.0.0,
+            django-ipware==9.0.1,
         ]
         exclude: |
           (?x)(
